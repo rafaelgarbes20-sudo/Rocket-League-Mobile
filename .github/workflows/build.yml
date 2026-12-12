@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -5,15 +6,40 @@ on:
   push:
     paths:
       - 'TurballMobile-pronto-para-GitHub.zip'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Baixar repositório
+      - name: Baixar repositorio
         uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Extrair projeto
         run: |
           unzip -o TurballMobile-pronto-para-GitHub.zip -d projeto
           ls -la projeto
+
+      - name: Compilar APK
+        working-directory: projeto
+        run: gradle assembleDebug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rocket-League-Mobile-APK
+          path: projeto/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
